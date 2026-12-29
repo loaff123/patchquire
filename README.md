@@ -1,5 +1,7 @@
 # PatchQuire
 
+[Open PatchQuire · 在线体验](https://loaff123.github.io/patchquire/)
+
 A 17-patch Sawtooth Star fits on **five foundations** with at most four patches per sheet. A balanced split takes six. Which seams can you move while keeping five? Select **Required joins**, pick P0 + P5, then try **Keep together** (plan 150529) and **Separate** (plan 1). Both plans use five sheets.
 
 PatchQuire searches a rectangular quilt block for the fewest foundation paper piecing sections. It keeps every patch intact. It also identifies the joins shared by all minimum plans, shows the sewing and assembly order and makes mirrored guides. Everything runs locally. Reloading clears edits, so save a JSON report before leaving.
