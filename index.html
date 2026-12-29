@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf8f1">
+  <title>PatchQuire · Foundation paper piecing</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+<header>
+  <div class="shell bar">
+    <div class="brand">
+      <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
+        <path fill="#ae4826" d="M6 6H34V34H6Z"/>
+        <path fill="#144e48" d="M20 0L40 20L20 40L0 20Z"/>
+        <path fill="#ffd18c" d="M12 12H28V28H12Z"/>
+        <path fill="#ae4826" d="M20 12L28 20L20 28L12 20Z"/>
+      </svg>PatchQuire
+    </div>
+    <span class="tag" data-zh="纸样拼布规划">Foundation piecing planner</span>
+    <button id="help" data-zh="使用说明">How it works</button>
+    <button id="language" lang="zh-CN">中文</button>
+  </div>
+</header>
+<main class="shell">
+  <div class="toolbar">
+    <div>
+      <h1>
+        <span id="title"></span>
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg>
+        <select id="example" aria-label="Block design" data-label="拼布图案">
+          <option value="star" data-zh="锯齿星">Sawtooth Star</option>
+          <option value="steps" data-zh="阶梯">Stepping Stones</option>
+          <option value="wind" data-zh="风车（无法分割）">Pinwheel</option>
+          <option value="custom" data-zh="自定义图案" disabled hidden>Custom block</option>
+        </select>
+      </h1>
+      <div id="dimensions" class="muted"></div>
+    </div>
+    <div class="controls">
+      <label for="cap" data-zh="每组最多布片数">Max patches per section</label>
+      <div class="stepper">
+        <button id="less" aria-label="Decrease capacity" data-label="减少上限">−</button>
+        <input id="cap" type="number" min="1" max="64" required inputmode="numeric">
+        <button id="more" aria-label="Increase capacity" data-label="增加上限">+</button>
+      </div>
+      <button class="outline" id="edit" aria-expanded="false" aria-controls="editor">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m8 5-7 7 7 7m8-14 7 7-7 7"/></svg>
+        <span data-zh="编辑 JSON">Edit JSON</span>
+      </button>
+    </div>
+  </div>
+  <section id="editor" hidden>
+    <h2><label for="json" data-zh="图案坐标">Block geometry</label></h2>
+    <p data-zh="宽和高为 1 至 10000 的整数，cap 为 1 至 64。用 1 至 64 个严格凸多边形铺满矩形，不能重叠。每片按边界顺序列出 3 至 12 个整数坐标 [x,y]，从左上角向右、向下量，不要重复起点。">Use integer width and height from 1 to 10,000 and cap from 1 to 64. Tile the rectangle with 1–64 strictly convex patches without overlaps. List 3–12 integer [x,y] corners per patch in boundary order, measured right and down from the top left. Omit the closing point.</p>
+    <p data-zh="也可以粘贴下载的报告。只读取其中的输入与方案编号，重新计算所有结果。">Or paste a saved report. Only its input and plan number are used. All results are recomputed.</p>
+    <textarea id="json" rows="10" spellcheck="false" autocomplete="off"></textarea>
+    <button id="apply" class="primary" data-zh="计算方案">Calculate plan</button>
+    <button id="cancel" data-zh="取消">Cancel</button>
+  </section>
+  <div id="error" role="alert"></div>
+  <div class="workspace">
+    <figure>
+      <div class="views">
+        <div class="switch">
+          <button id="sections" aria-pressed="true" data-zh="分组">Sections</button>
+          <button id="contacts" aria-pressed="false" data-zh="必需接缝">Required joins</button>
+        </div>
+        <span class="eyebrow" data-zh="正面">Front view</span>
+      </div>
+      <div class="mat">
+        <svg id="quilt" role="img" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+      <figcaption id="legend"></figcaption>
+    </figure>
+    <div class="results">
+      <div id="status" role="status" class="sr"></div>
+      <div class="metrics">
+        <div><span data-zh="最少组数">Min. sections</span><strong id="minimum"></strong></div>
+        <div><span data-zh="均衡分割组数">Balanced split</span><strong id="greedy"></strong></div>
+        <div><span data-zh="最优方案数">Optimal plans</span><strong id="count"></strong></div>
+      </div>
+      <div id="benefit"></div>
+      <div class="downloads">
+        <button id="guide" class="primary">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v13m-6-6 6 6 6-6M3 15v6h18v-6"/></svg>
+          <span data-zh="下载镜像 SVG">Mirrored SVG</span>
+        </button>
+        <button id="print" class="outline" data-zh="打印">Print</button>
+        <button id="report" class="outline" data-zh="下载 JSON 报告">JSON report</button>
+      </div>
+      <p class="note" data-zh="镜像图只标注缝线，不含缝份和裁剪说明。SVG 为长图。选择“打印”可分页，按原尺寸打印并核对 50 mm 标尺。成品长边为 150 mm。">Mirrored seam lines only. No allowances or cutting directions. SVG is continuous. Use Print for separate pages at 100% and check the 50 mm bar. Finished long side is 150 mm.</p>
+      <div id="blocked" hidden></div>
+      <section id="plan">
+        <div class="planbar">
+          <h2 data-zh="缝制顺序">Sewing order</h2>
+          <form id="choose">
+            <label for="rank" data-zh="方案">Plan</label>
+            <button id="prev" type="button" aria-label="Previous plan" data-label="上一方案">‹</button>
+            <input id="rank" type="text" inputmode="numeric" autocomplete="off" spellcheck="false">
+            <button id="next" type="button" aria-label="Next plan" data-label="下一方案">›</button>
+            <button id="go" class="outline" data-zh="跳转">Go</button>
+          </form>
+        </div>
+        <div id="rankError" role="alert"></div>
+        <div id="assembly"></div>
+      </section>
+    </div>
+  </div>
+</main>
+<footer class="shell">
+  <span data-zh="本地计算，图案仅保留在当前页面。">Calculated locally. Your block stays in this tab.</span>
+  <a href="./LICENSE" data-zh="MIT 许可证">MIT licence</a>
+</footer>
+<dialog id="info" aria-labelledby="how">
+  <h2 id="how" data-zh="使用说明">How it works</h2>
+  <p data-zh="选择示例，或编辑 JSON 导入自己的图案。此工具仅验证几何条件，缝制前需检查布料能否覆盖目标区域。设置每组布片上限，寻找所需纸样组数最少的方案。每次添加一片，沿贯穿当前组合的直线缝合。各组之间也按整条直线合并，不能切开任何布片。">Choose a block or edit the JSON to use your own. This checks geometry only. Verify fabric coverage before sewing. Set a patch limit to find the fewest paper foundations. Build each section one patch at a time along straight seams spanning the current unit. Join completed sections along full straight seams. No patch may be cut.</p>
+  <p data-zh="展开分组查看步骤和坐标。标签 A1 表示 A 组第一片，P0 表示 JSON 中编号为 0 的布片。主图显示正面，下载的纸样已左右翻转。">Expand a row for steps and coordinates. A1 starts section A. P0 is patch zero in the JSON. The block shows the front. Downloaded templates are mirrored horizontally.</p>
+  <p data-zh="最优方案数计入组内顺序（包括对调头两片）和组间合并树，不计合并时左右互换或独立步骤穿插。输入从 1 开始的方案编号直接跳转。“必需接缝”统计所有最优方案中相邻布片是否分属不同组。">Each optimal plan counts a sewing order per section (including reversing the first pair) and a tree of joins. Swapping join sides or interleaving independent steps adds no plans. Enter any plan number starting at 1. Required joins shows which neighbours belong to different sections across all optimal plans.</p>
+  <p data-zh="均衡分割用作对照。若当前组合不能做成一组，就沿两侧布片数最接近的合法直线划分并重复。">For comparison, balanced splitting stops at each feasible section. Otherwise it splits along a legal seam with the closest patch counts on either side and repeats.</p>
+  <button id="close" class="primary" data-zh="关闭">Close</button>
+</dialog>
+<div id="paper" hidden></div>
+</body>
+</html>

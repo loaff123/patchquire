@@ -1,0 +1,87 @@
+{
+  "input": {
+    "width": 1,
+    "height": 1,
+    "cap": 2,
+    "patches": [
+      [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    ]
+  },
+  "rank": "1",
+  "count": "2",
+  "minimum": 1,
+  "contacts": [
+    {
+      "a": 0,
+      "b": 1,
+      "line": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "sameRank": "1",
+      "crossRank": null,
+      "status": "never"
+    }
+  ],
+  "sections": [
+    {
+      "order": [
+        1,
+        0
+      ],
+      "seams": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      ]
+    }
+  ],
+  "joins": [],
+  "blocked": [],
+  "greedy": 1,
+  "work": {
+    "states": 3,
+    "tests": 1,
+    "splits": 1
+  }
+}
